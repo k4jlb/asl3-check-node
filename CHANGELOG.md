@@ -1,0 +1,24 @@
+# Changelog
+
+Newest first. After you download, `sha256sum check-node.sh` should match the fingerprint
+in README.md.
+
+## 1.5.0 (2026-12-10): its own GitHub page
+
+- Check Node now has its own page: https://github.com/k4jlb/asl3-check-node
+- Same checks as 1.4.0 from the 44Net + Tailscale page. What changed:
+  - The red **NEWER VERSION** line for Check Node now looks here, and its cut-and-paste
+    update line downloads from here.
+  - The NEWER VERSION line for the 44Net + Tailscale setup script (only shown when that
+    script set up the node) still looks at the 44Net + Tailscale page, and its link now goes
+    straight to that page's "Update, undo, version" section.
+  - FIX lines for setup and firewall problems now say "Step 3 / Step 4 on the 44Net +
+    Tailscale GitHub page", since this page has no such steps.
+- Still looks only and changes nothing.
+- Tests: tests/test-check-node.sh, 62/62. The tests no longer depend on how long the test
+  computer has been running.
+
+## Before 1.5.0
+
+Versions 1.0.0 to 1.4.0 were part of https://github.com/k4jlb/asl3-44net-tailscale
+(see its CHANGELOG.md). That copy keeps working there.
