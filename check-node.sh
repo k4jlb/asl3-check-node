@@ -40,7 +40,7 @@
 # ==============================================================================
 
 set -uo pipefail   # no -e: a check that fails must not stop the others
-SCRIPT_VERSION="1.5.0"
+SCRIPT_VERSION="1.5.1"
 
 # Where to look (can be pointed elsewhere for testing only).
 WG_DIR="${CHECK_NODE_WG_DIR:-/etc/wireguard}"
@@ -160,7 +160,7 @@ check_updates() {
     else
       echo "${C_PROB}NEWER VERSION: the 44Net + Tailscale setup script ${gv} is on GitHub (this node was set up with ${mine}).${C_END}"
     fi
-    echo "  What is new and how to update: ${SETUP_PAGE}#update-undo-version"
+    echo "  What is new and how to update: ${SETUP_PAGE}#what-is-new-and-how-to-update"
   fi
   return 0
 }

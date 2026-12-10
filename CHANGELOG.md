@@ -3,6 +3,14 @@
 Newest first. After you download, `sha256sum check-node.sh` should match the fingerprint
 in README.md.
 
+## 1.5.1 (2026-12-10): update link goes to the green update section
+
+- The red **NEWER VERSION** line for the 44Net + Tailscale setup script now links to
+  `#what-is-new-and-how-to-update` on that page: a green box with the one-line update at the
+  top and a short "what is new" list. (Before, it went to "Update, undo, version", where the
+  update sat next to the red undo boxes.)
+- Nothing else changed. Still looks only and changes nothing. Tests 62/62.
+
 ## 1.5.0 (2026-12-10): its own GitHub page
 
 - Check Node now has its own page: https://github.com/k4jlb/asl3-check-node
