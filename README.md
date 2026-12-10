@@ -16,7 +16,7 @@ Works on any AllStarLink 3 (ASL3) node, with or without 44Net or Tailscale. Buil
 > ```
 
 It first prints a fingerprint (a long line of letters and numbers). It should be exactly:
-`a978b3b3b5b790ca2976b55cb6f1262743fdf3e1fdd016eb3d34436cd464159d`
+`e103af2cf42103cc63b5aee39b9bbd086045d35026b913618bd3a2e1ee7dfd76`
 
 > [!WARNING]
 > **⏳ Wait 3 minutes after a reboot or power-up before you run it.**

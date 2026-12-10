@@ -289,11 +289,11 @@ expect "older Check Node on GitHub: no notice" "-NEWER VERSION"
 SD="$T/setupcopy"; mkdir -p "$SD"; printf '#!/usr/bin/env bash\n# x\nSCRIPT_VERSION="1.2.1"   # keep in step\n' >"$SD/setup-44net-tailscale.sh"
 # a node set up by hand (never ran the setup script) with a downloaded copy of it: no notice
 reset_env; good_all; export F_GHCN="$SV" F_GHVER=2.0.0 F_SETUPDIR="$T/none $SD"; run_check "$(mkwg wg0)"
-expect "hand-built node with a downloaded old copy: no setup notice" "-NEWER VERSION" "-setup script" "+0 PROBLEM"
+expect "hand-built node with a downloaded old copy: no setup notice" "-NEWER VERSION" "-setup script" "-To update, cut and paste" "+0 PROBLEM"
 # an older setup really ran here (it left wg0.conf.before-setup): the saved copy tells the version
 WB=$(mkwg wg0); cp "$WB/wg0.conf" "$WB/wg0.conf.before-setup"
 run_check "$WB"
-expect "older setup ran here: notice with its version" "+NEWER VERSION: the 44Net \+ Tailscale setup script 2\.0\.0 is on GitHub \(this node was set up with 1\.2\.1\)" "+https://github\.com/k4jlb/asl3-44net-tailscale#what-is-new-and-how-to-update" "+0 PROBLEM"
+expect "older setup ran here: notice with its version" "+NEWER VERSION: the 44Net \+ Tailscale setup script 2\.0\.0 is on GitHub \(this node was set up with 1\.2\.1\)" "+https://github\.com/k4jlb/asl3-44net-tailscale#what-is-new-and-how-to-update" "+To update, cut and paste this in terminal" "+^    cd ~ && curl -fLO https://raw\.githubusercontent\.com/k4jlb/asl3-44net-tailscale/main/setup-44net-tailscale\.sh && sha256sum setup-44net-tailscale\.sh && sudo bash setup-44net-tailscale\.sh$" "+0 PROBLEM"
 export F_SETUPDIR="$T/none"; run_check "$WB"
 expect "older setup ran here, no copy: says older version" "+NEWER VERSION: the 44Net \+ Tailscale setup script 2\.0\.0 is on GitHub \(this node was set up with an older version\)"
 WM=$(mkwg wg0); printf '# --- added by setup-44net-tailscale.sh (asl3-44net-tailscale-rules) ---\n' >>"$WM/wg0.conf"; run_check "$WM"

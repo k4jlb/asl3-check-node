@@ -40,7 +40,7 @@
 # ==============================================================================
 
 set -uo pipefail   # no -e: a check that fails must not stop the others
-SCRIPT_VERSION="1.5.1"
+SCRIPT_VERSION="1.5.2"
 
 # Where to look (can be pointed elsewhere for testing only).
 WG_DIR="${CHECK_NODE_WG_DIR:-/etc/wireguard}"
@@ -161,6 +161,8 @@ check_updates() {
       echo "${C_PROB}NEWER VERSION: the 44Net + Tailscale setup script ${gv} is on GitHub (this node was set up with ${mine}).${C_END}"
     fi
     echo "  What is new and how to update: ${SETUP_PAGE}#what-is-new-and-how-to-update"
+    echo "  To update, cut and paste this in terminal (it shows its changes and asks before changing anything):"
+    echo "    ${C_RUN}cd ~ && curl -fLO https://raw.githubusercontent.com/k4jlb/asl3-44net-tailscale/main/setup-44net-tailscale.sh && sha256sum setup-44net-tailscale.sh && sudo bash setup-44net-tailscale.sh${C_END}"
   fi
   return 0
 }
