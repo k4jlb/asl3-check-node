@@ -3,6 +3,19 @@
 Newest first. After you download, `sha256sum check-node.sh` should match the fingerprint
 in README.md.
 
+## 1.5.2 (2026-12-10): update line right in the terminal
+
+- When the red **NEWER VERSION** line for the 44Net + Tailscale setup script shows, Check Node
+  now also prints the one-line update on its own line, ready to cut and paste:
+
+  ```
+  cd ~ && curl -fLO https://raw.githubusercontent.com/k4jlb/asl3-44net-tailscale/main/setup-44net-tailscale.sh && sha256sum setup-44net-tailscale.sh && sudo bash setup-44net-tailscale.sh
+  ```
+
+  It is only printed, never run. The setup script shows its changes and asks before changing
+  anything. The link to the page's "What is new and how to update" section stays.
+- Nothing else changed. Tests 62/62.
+
 ## 1.5.1 (2026-12-10): update link goes to the green update section
 
 - The red **NEWER VERSION** line for the 44Net + Tailscale setup script now links to
