@@ -40,7 +40,7 @@
 # ==============================================================================
 
 set -uo pipefail   # no -e: a check that fails must not stop the others
-SCRIPT_VERSION="1.5.3"
+SCRIPT_VERSION="1.6.0"
 
 # Where to look (can be pointed elsewhere for testing only).
 WG_DIR="${CHECK_NODE_WG_DIR:-/etc/wireguard}"
@@ -675,12 +675,50 @@ check_clock() {
   fi
 }
 
+# How far behind the clock was when the node started, in seconds (0 if not known or small).
+# The helper's record is read twice: with the clock's own dates (they are wrong until the clock
+# is set) and with seconds since start-up (always right). Real time passed between the first
+# line and "clock synchronized" minus the seconds since start-up that passed = how far behind.
+clock_behind() {
+  local lu lm u0="" m0="" us="" ms="" line a b
+  lu=$(journalctl -b -u asl3-clock-sync -o short-unix --no-pager -q 2>/dev/null | tail -n 400)
+  lm=$(journalctl -b -u asl3-clock-sync -o short-monotonic --no-pager -q 2>/dev/null | tail -n 400)
+  local -a U=() M=()
+  while IFS= read -r line; do [[ "$line" =~ ^([0-9]+)\.[0-9]+[[:space:]] ]] && U+=("${BASH_REMATCH[1]}|$line"); done <<<"$lu"
+  while IFS= read -r line; do [[ "$line" =~ ^\[[[:space:]]*([0-9]+)\.[0-9]+\][[:space:]] ]] && M+=("${BASH_REMATCH[1]}|$line"); done <<<"$lm"
+  (( ${#U[@]} > 0 && ${#U[@]} == ${#M[@]} )) || { echo 0; return; }
+  u0=${U[0]%%|*}; m0=${M[0]%%|*}
+  for a in "${!U[@]}"; do
+    [[ "${U[$a]}" == *"clock synchronized:"* ]] && { us=${U[$a]%%|*}; ms=${M[$a]%%|*}; }
+  done
+  [[ -n "$us" && -n "$ms" ]] || { echo 0; return; }
+  b=$(( (us - u0) - (ms - m0) ))
+  (( b < 0 )) && b=0
+  echo "$b"
+}
+# Seconds in plain words: "27 seconds", "40 minutes 10 seconds", "17 hours 20 minutes 25 seconds",
+# "1 day 2 hours 3 minutes 4 seconds". Units that are zero are left out.
+fmt_dur() {
+  local t="$1" d h m sec out=""
+  d=$(( t / 86400 )); h=$(( t % 86400 / 3600 )); m=$(( t % 3600 / 60 )); sec=$(( t % 60 ))
+  (( d )) && out+="$d day$( (( d == 1 )) || echo s) "
+  (( h )) && out+="$h hour$( (( h == 1 )) || echo s) "
+  (( m )) && out+="$m minute$( (( m == 1 )) || echo s) "
+  (( sec || t == 0 )) && out+="$sec second$( (( sec == 1 )) || echo s) "
+  echo "${out% }"
+}
+clock_behind_note() {   # $1 = seconds behind
+  local b="$1"
+  (( b >= 60 )) || return 0                                  # under a minute: not worth saying
+  note "when the node started, its clock was about $(fmt_dur "$b") behind (normal with no clock battery: the clock starts where it stopped, so this is about how long the node was off)"
+}
+
 # What the cold-boot clock helper did since this start-up, from its own record
 # (journalctl -b -u asl3-clock-sync). Information only: it never makes a PROBLEM; the
 # clock line above already says whether the time is right.
 clock_helper_log() {
   have journalctl || return 0
-  local log line ts msg n=0 lines=0 net_ts="" sync_ts="" idle=0 gaveup=0 secs
+  local log line ts msg n=0 lines=0 net_ts="" sync_ts="" idle=0 gaveup=0 secs behind=0
   # Seconds since start-up ("[  12.345678]"), NOT the clock's date and time: on a node with
   # no clock battery the clock jumps by hours when it is set, which would give a wrong answer.
   log=$(journalctl -b -u asl3-clock-sync -o short-monotonic --no-pager -q 2>/dev/null | tail -n 400)
@@ -697,12 +735,14 @@ clock_helper_log() {
       *"after 2 hours"*) gaveup=1 ;;
     esac
   done <<<"$log"
+  (( ! idle )) && [[ -n "$sync_ts" ]] && behind=$(clock_behind)
   if (( idle )); then
     note "the clock helper had nothing to do on this start-up (this node does not use systemd-timesyncd)"
   elif [[ -n "$sync_ts" && -n "$net_ts" ]]; then
     secs=$(( sync_ts - net_ts + 5 ))   # the helper waits 5 seconds after the network comes up
     (( secs < 0 )) && secs=0
-    ok "on this start-up the clock was set ${secs} seconds after the network came up (helper asked for the time ${n} time$( (( n == 1 )) || echo s))"
+    ok "on this start-up the clock was set $(fmt_dur "$secs") after the network came up (helper asked for the time ${n} time$( (( n == 1 )) || echo s))"
+    clock_behind_note "$behind"
   elif [[ -n "$sync_ts" ]]; then
     ok "on this start-up the clock was already right when the helper looked (it had nothing to do)"
   elif (( gaveup )); then
