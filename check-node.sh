@@ -40,7 +40,7 @@
 # ==============================================================================
 
 set -uo pipefail   # no -e: a check that fails must not stop the others
-SCRIPT_VERSION="1.5.2"
+SCRIPT_VERSION="1.5.3"
 
 # Where to look (can be pointed elsewhere for testing only).
 WG_DIR="${CHECK_NODE_WG_DIR:-/etc/wireguard}"
@@ -681,10 +681,12 @@ check_clock() {
 clock_helper_log() {
   have journalctl || return 0
   local log line ts msg n=0 lines=0 net_ts="" sync_ts="" idle=0 gaveup=0 secs
-  log=$(journalctl -b -u asl3-clock-sync -o short-unix --no-pager -q 2>/dev/null | tail -n 400)
+  # Seconds since start-up ("[  12.345678]"), NOT the clock's date and time: on a node with
+  # no clock battery the clock jumps by hours when it is set, which would give a wrong answer.
+  log=$(journalctl -b -u asl3-clock-sync -o short-monotonic --no-pager -q 2>/dev/null | tail -n 400)
   while IFS= read -r line; do
-    ts=${line%%[ .]*}
-    [[ "$ts" =~ ^[0-9]+$ ]] || continue   # skips "-- No entries --" and the like
+    [[ "$line" =~ ^\[[[:space:]]*([0-9]+)\.[0-9]+\][[:space:]] ]] || continue   # skips "-- No entries --" and the like
+    ts=${BASH_REMATCH[1]}
     lines=$((lines+1))
     msg=${line#*: }
     case "$msg" in
