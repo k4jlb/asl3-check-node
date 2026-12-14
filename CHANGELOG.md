@@ -3,6 +3,21 @@
 Newest first. After you download, `sha256sum check-node.sh` should match the fingerprint
 in README.md.
 
+## 1.6.0 (2026-12-14): how far behind the clock was, and times in plain units
+
+- **New yellow NOTE in the Clock section:** when the node started, its clock was about
+  "40 minutes 10 seconds" behind (it can be hours or days). On a node with no clock battery
+  (a Pi) the clock starts where it stopped, so this is about how long the node was off.
+  It is worked out from the clock helper's own record: the start-up line carries the clock's
+  wrong time, the "clock synchronized" line the real time, and the seconds since start-up
+  are taken out. Shown only when it is a minute or more, and only when both times can be
+  read; otherwise nothing extra is printed.
+- **Times are written in plain units:** "27 seconds", "2 minutes 6 seconds",
+  "17 hours 20 minutes 42 seconds", "1 day 2 hours 3 minutes 4 seconds". Never a long count
+  of seconds. This also applies to "the clock was set ... after the network came up".
+- Tests: 70/70, including both real logs from the car node 684974 (off overnight, 17 hours
+  behind; off 40 minutes, 40 minutes behind).
+
 ## 1.5.3 (2026-12-14): clock line no longer shows a made-up delay
 
 - Fix: on a node with no clock battery (a Pi), the clock can start many hours behind and then
