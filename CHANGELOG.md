@@ -3,6 +3,15 @@
 Newest first. After you download, `sha256sum check-node.sh` should match the fingerprint
 in README.md.
 
+## 1.5.3 (2026-12-14): clock line no longer shows a made-up delay
+
+- Fix: on a node with no clock battery (a Pi), the clock can start many hours behind and then
+  jump to the right time. Check Node worked out "clock set N seconds after the network came
+  up" from the dates in the log, so it showed a huge wrong number (for example 62451 seconds
+  on the car node 684974). It now counts seconds since start-up, which a clock jump cannot
+  change. The node was never affected; only that one line was wrong.
+- Tests: 63/63, including this exact case.
+
 ## 1.5.2 (2026-12-10): update line right in the terminal
 
 - When the red **NEWER VERSION** line for the 44Net + Tailscale setup script shows, Check Node

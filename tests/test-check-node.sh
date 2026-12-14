@@ -110,7 +110,7 @@ echo "Status: active"
 echo; echo "To                         Action      From"; echo "--                         ------      ----"
 printf '%b\n' "$F_UFW"
 S
-# F_JOURNAL: what "journalctl -b -u asl3-clock-sync -o short-unix" prints
+# F_JOURNAL: what "journalctl -b -u asl3-clock-sync -o short-monotonic" prints
 cat >"$STUBS/journalctl" <<'S'
 #!/bin/bash
 printf '%b' "${F_JOURNAL:-}"
@@ -245,18 +245,22 @@ reset_env; good_all; run_check "$(mkwg wg0)"
 expect "clock synchronized, helper missing is only a NOTE" "+OK       the clock is set from the internet" "+NOTE     cold-boot clock helper" "+0 PROBLEM"
 export F_ACTIVE="$F_ACTIVE asl3-clock-sync systemd-timesyncd"; run_check "$(mkwg wg0)"
 expect "clock helper installed" "+OK       cold-boot clock helper is installed" "-NOTE     cold-boot"
-J="1765364400.111 node sh[812]: clock not synchronized yet (network just came up); restarting systemd-timesyncd\n1765364410.222 node sh[812]: clock not synchronized yet (still waiting); restarting systemd-timesyncd\n1765364420.333 node sh[812]: clock synchronized: Wed Dec 10 06:33:40 EST 2026\n"
+J="[   20.111000] node sh[812]: clock not synchronized yet (network just came up); restarting systemd-timesyncd\n[   30.222000] node sh[812]: clock not synchronized yet (still waiting); restarting systemd-timesyncd\n[   40.333000] node sh[812]: clock synchronized: Wed Dec 10 06:33:40 EST 2026\n"
 export F_JOURNAL="$J"; run_check "$(mkwg wg0)"
 expect "helper record: clock set N seconds after network" "+OK       on this start-up the clock was set 25 seconds after the network came up \(helper asked for the time 2 times\)" "+^    journalctl -b -u asl3-clock-sync --no-pager$" "+0 PROBLEM"
-export F_JOURNAL="1765364420.333 node sh[812]: clock synchronized: Wed Dec 10 06:33:40 EST 2026\n"; run_check "$(mkwg wg0)"
+export F_JOURNAL="[   40.333000] node sh[812]: clock synchronized: Wed Dec 10 06:33:40 EST 2026\n"; run_check "$(mkwg wg0)"
 expect "helper record: already right" "+OK       on this start-up the clock was already right" "+0 PROBLEM"
-export F_JOURNAL="1765364400.111 node sh[812]: clock not synchronized yet (network just came up); restarting systemd-timesyncd\n"; run_check "$(mkwg wg0)"
+export F_JOURNAL="[   20.111000] node sh[812]: clock not synchronized yet (network just came up); restarting systemd-timesyncd\n"; run_check "$(mkwg wg0)"
 expect "helper record: still waiting is a NOTE" "+NOTE     on this start-up the clock helper is still waiting for the time \(asked 1 time so far\)"
-export F_JOURNAL="1765364400.111 node sh[812]: systemd-timesyncd not in use; nothing to do\n"; run_check "$(mkwg wg0)"
+export F_JOURNAL="[   20.111000] node sh[812]: systemd-timesyncd not in use; nothing to do\n"; run_check "$(mkwg wg0)"
 expect "helper record: nothing to do" "+NOTE     the clock helper had nothing to do"
+# Real case from a node with no clock battery (2026-12-14): the clock jumped about 17 hours, so
+# the dates in the log are useless. Only seconds since start-up count: 26 -> 48 = 22, plus 5.
+export F_JOURNAL="[   10.001000] node systemd[1]: Started asl3-clock-sync.service - Nudge the clock\n[   26.040000] node sh[696]: clock not synchronized yet (network just came up); restarting systemd-timesyncd\n[   48.900000] node sh[696]: clock synchronized: Mon 14 Dec 07:06:50 EST 2026\n"; run_check "$(mkwg wg0)"
+expect "helper record: clock jump of hours does not show as a delay" "+was set 27 seconds after the network came up" "-6[0-9][0-9][0-9][0-9] seconds"
 export F_JOURNAL="-- No entries --\n"; run_check "$(mkwg wg0)"
 expect "helper record: none yet" "+NOTE     no record from the clock helper" "-journalctl -b"
-export F_JOURNAL="1765364400.111 node sh[812]: \$(rm -rf /) restarting systemd-timesyncd\n"; run_check "$(mkwg wg0)"
+export F_JOURNAL="[   20.111000] node sh[812]: \$(rm -rf /) restarting systemd-timesyncd\n"; run_check "$(mkwg wg0)"
 expect "odd record text is never run" "-rm -rf /\)$" "+0 PROBLEM"
 unset F_JOURNAL
 export F_SYNC=0 CHECK_NODE_UPTIME=60; run_check "$(mkwg wg0)"
