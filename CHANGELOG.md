@@ -3,6 +3,17 @@
 Newest first. After you download, `sha256sum check-node.sh` should match the fingerprint
 in README.md.
 
+## 1.7.0 (2026-12-20): always says how long the node has been running
+
+- **New line in the Clock section, every run:** "this node has been running for 12 minutes
+  3 seconds (started 2026-12-20 14:36)". It tells you how long since the last start-up.
+- **The "how far behind" note now shows for anything of 10 seconds or more** (it was a minute).
+  Under 10 seconds it says "its clock was already right when it started (it was off only a
+  moment, or this node has a clock battery)". Before, a quick reboot showed nothing.
+- If the clock dates cannot be read from the helper's record, nothing is said about
+  "behind" (no wrong claim).
+- Tests: 73/73.
+
 ## 1.6.0 (2026-12-14): how far behind the clock was, and times in plain units
 
 - **New yellow NOTE in the Clock section:** when the node started, its clock was about
