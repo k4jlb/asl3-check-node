@@ -40,7 +40,7 @@
 # ==============================================================================
 
 set -uo pipefail   # no -e: a check that fails must not stop the others
-SCRIPT_VERSION="1.6.0"
+SCRIPT_VERSION="1.7.0"
 
 # Where to look (can be pointed elsewhere for testing only).
 WG_DIR="${CHECK_NODE_WG_DIR:-/etc/wireguard}"
@@ -667,6 +667,9 @@ check_clock() {
     more "This node sets its clock with a different time program than the usual one. This shows the clock:"
     look_ "timedatectl"
   fi
+  if [[ "${up:-}" =~ ^[0-9]+$ ]]; then
+    note "this node has been running for $(fmt_dur "$up") (started $(date -d "@$(( $(date +%s) - up ))" '+%Y-%m-%d %H:%M' 2>/dev/null))"
+  fi
   if systemctl is-enabled --quiet asl3-clock-sync 2>/dev/null; then
     ok "cold-boot clock helper is installed (asl3-clock-sync)"
     clock_helper_log
@@ -686,12 +689,12 @@ clock_behind() {
   local -a U=() M=()
   while IFS= read -r line; do [[ "$line" =~ ^([0-9]+)\.[0-9]+[[:space:]] ]] && U+=("${BASH_REMATCH[1]}|$line"); done <<<"$lu"
   while IFS= read -r line; do [[ "$line" =~ ^\[[[:space:]]*([0-9]+)\.[0-9]+\][[:space:]] ]] && M+=("${BASH_REMATCH[1]}|$line"); done <<<"$lm"
-  (( ${#U[@]} > 0 && ${#U[@]} == ${#M[@]} )) || { echo 0; return; }
+  (( ${#U[@]} > 0 && ${#U[@]} == ${#M[@]} )) || { echo -1; return; }
   u0=${U[0]%%|*}; m0=${M[0]%%|*}
   for a in "${!U[@]}"; do
     [[ "${U[$a]}" == *"clock synchronized:"* ]] && { us=${U[$a]%%|*}; ms=${M[$a]%%|*}; }
   done
-  [[ -n "$us" && -n "$ms" ]] || { echo 0; return; }
+  [[ -n "$us" && -n "$ms" ]] || { echo -1; return; }
   b=$(( (us - u0) - (ms - m0) ))
   (( b < 0 )) && b=0
   echo "$b"
@@ -709,7 +712,11 @@ fmt_dur() {
 }
 clock_behind_note() {   # $1 = seconds behind
   local b="$1"
-  (( b >= 60 )) || return 0                                  # under a minute: not worth saying
+  (( b >= 0 )) || return 0                                   # not known: say nothing
+  if (( b < 10 )); then
+    note "when the node started, its clock was already right (it was off only a moment, or this node has a clock battery)"
+    return 0
+  fi
   note "when the node started, its clock was about $(fmt_dur "$b") behind (normal with no clock battery: the clock starts where it stopped, so this is about how long the node was off)"
 }
 
@@ -718,7 +725,7 @@ clock_behind_note() {   # $1 = seconds behind
 # clock line above already says whether the time is right.
 clock_helper_log() {
   have journalctl || return 0
-  local log line ts msg n=0 lines=0 net_ts="" sync_ts="" idle=0 gaveup=0 secs behind=0
+  local log line ts msg n=0 lines=0 net_ts="" sync_ts="" idle=0 gaveup=0 secs behind=-1
   # Seconds since start-up ("[  12.345678]"), NOT the clock's date and time: on a node with
   # no clock battery the clock jumps by hours when it is set, which would give a wrong answer.
   log=$(journalctl -b -u asl3-clock-sync -o short-monotonic --no-pager -q 2>/dev/null | tail -n 400)

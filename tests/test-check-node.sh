@@ -263,7 +263,7 @@ expect "helper record: clock jump of hours does not show as a delay" "+was set 2
 export F_JOURNAL_U="1000000010.001 node systemd[1]: Started asl3-clock-sync.service\n1000000026.040 node sh[696]: clock not synchronized yet (network just came up); restarting systemd-timesyncd\n1000002448.900 node sh[696]: clock synchronized: Mon 14 Dec 08:32:36 EST 2026\n"; run_check "$(mkwg wg0)"
 expect "clock was about 40 minutes behind: said once, in plain words" "+NOTE     when the node started, its clock was about 40 minutes behind" "+was set 27 seconds after the network came up" "+0 PROBLEM"
 export F_JOURNAL_U="1000000010.001 node systemd[1]: Started asl3-clock-sync.service\n1000000026.040 node sh[696]: clock not synchronized yet (network just came up); restarting systemd-timesyncd\n1000000048.900 node sh[696]: clock synchronized: Mon 14 Dec 08:32:36 EST 2026\n"; run_check "$(mkwg wg0)"
-expect "clock about right at start-up: no 'behind' note" "-its clock was about" "+was set 27 seconds"
+expect "clock about right at start-up: says it was already right" "-its clock was about" "+its clock was already right" "+was set 27 seconds"
 export F_JOURNAL_U="1000000010.001 node systemd[1]: Started asl3-clock-sync.service\n1000000026.040 node sh[696]: clock not synchronized yet (network just came up); restarting systemd-timesyncd\n1000062473.900 node sh[696]: clock synchronized: Mon 14 Dec 08:32:36 EST 2026\n"; run_check "$(mkwg wg0)"
 expect "17 hours behind, shown in hours" "+its clock was about 17 hours 20 minutes 25 seconds behind" "+was set 27 seconds"
 export F_JOURNAL_U="1000000010.001 node systemd[1]: Started asl3-clock-sync.service\n1000000026.040 node sh[696]: clock not synchronized yet (network just came up); restarting systemd-timesyncd\n1000093832.900 node sh[696]: clock synchronized: Mon 14 Dec 08:32:36 EST 2026\n"; run_check "$(mkwg wg0)"
@@ -280,6 +280,13 @@ expect "real case 1: off overnight, clock 17 hours behind" "+its clock was about
 export F_JOURNAL_U="1797252746.000 node systemd[1]: Started asl3-clock-sync.service - Nudge the clock\n1797252761.000 node sh[695]: clock not synchronized yet (network just came up); restarting systemd-timesyncd\n1797255156.000 node sh[695]: clock synchronized: Mon 14 Dec 08:32:36 EST 2026\n"
 export F_JOURNAL="[    8.100000] node systemd[1]: Started asl3-clock-sync.service - Nudge the clock\n[   23.200000] node sh[695]: clock not synchronized yet (network just came up); restarting systemd-timesyncd\n[   38.300000] node sh[695]: clock synchronized: Mon 14 Dec 08:32:36 EST 2026\n"; run_check "$(mkwg wg0)"
 expect "real case 2: off 40 minutes, clock 40 minutes behind" "+its clock was about 39 minutes 40 seconds behind" "+was set 20 seconds after the network came up"
+# Always say how long the node has been running (the test run fakes 99999 seconds of uptime).
+reset_env; good_all; run_check "$(mkwg wg0)"
+expect "running time is always shown" "+NOTE     this node has been running for 1 day 3 hours 46 minutes 39 seconds \(started [0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}\)"
+export CHECK_NODE_UPTIME=1500; run_check "$(mkwg wg0)"; unset CHECK_NODE_UPTIME
+expect "running time in minutes" "+has been running for 25 minutes"
+export F_ACTIVE="$F_ACTIVE asl3-clock-sync systemd-timesyncd" F_JOURNAL_U="" F_JOURNAL="[   10.001000] node systemd[1]: Started x\n[   26.040000] node sh[696]: clock not synchronized yet (network just came up); restarting systemd-timesyncd\n[   48.900000] node sh[696]: clock synchronized: x\n"; run_check "$(mkwg wg0)"
+expect "no way to read the clock dates: no 'behind' line, no wrong claim" "-its clock was" "+was set 27 seconds"
 unset F_JOURNAL_U
 export F_JOURNAL="-- No entries --\n"; run_check "$(mkwg wg0)"
 expect "helper record: none yet" "+NOTE     no record from the clock helper" "-journalctl -b"
