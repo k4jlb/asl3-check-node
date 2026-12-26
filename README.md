@@ -16,7 +16,7 @@ Works on any AllStarLink 3 (ASL3) node, with or without 44Net or Tailscale. Buil
 > ```
 
 It first prints a fingerprint (a long line of letters and numbers). It should be exactly:
-`186e0431fe251fbc8f9e9a1abda936fe17d04ef23842982a680cf5732e1fb0d8`
+`fed0adba5d8605b409afb9996e126bec411ae718519a866ff24790bbb301ef94`
 
 > [!WARNING]
 > **⏳ Wait 3 minutes after a reboot or power-up before you run it.**
@@ -36,7 +36,8 @@ When everything is fine, the last line is green, for example:
 If anything is wrong, the last line is red and says how many problems it found.
 
 A red **NEWER VERSION** line at the top only means GitHub has a newer script. It is not a
-problem with your node. To update, paste the [one line at the top](#run) again.
+problem with your node. If the line is about **Check Node**, paste the [one line at the top](#run)
+again. If it is about the **44Net + Tailscale setup script**, use the line it shows right under it.
 
 ## What it checks
 
@@ -53,12 +54,13 @@ problem with your node. To update, paste the [one line at the top](#run) again.
 Things you do not use are skipped, not counted as problems.
 
 It never fixes anything by itself. For a few simple things (AllStar, the 44Net tunnel or
-Tailscale stopped, or Tailscale logged out) it shows one command to cut and paste that only
-starts it again. Firewall and setup problems are only reported, with the step on the
+Tailscale stopped, Tailscale logged out, or the clock not set) it shows one command to cut and
+paste that starts or restarts that part, logs in, or restarts the node. Firewall and setup problems are only reported, with the step on the
 [44Net + Tailscale page](https://github.com/k4jlb/asl3-44net-tailscale) that fixes them.
 
 The NEWER VERSION line reads two small version numbers from GitHub, sends nothing about your
-node, and says nothing if GitHub cannot be reached.
+node, and says nothing if GitHub cannot be reached. On a node with 44Net, it also asks the website
+ifconfig.me which internet address it sees, to tell you if you go out through 44Net.
 
 ## See the version
 
