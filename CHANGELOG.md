@@ -3,6 +3,30 @@
 Newest first. After you download, `sha256sum check-node.sh` should match the fingerprint
 in README.md.
 
+## 1.8.0 (2026-12-25): fixes from a full code review
+
+Still looks only and changes nothing.
+
+- **No more "all good" when it could not tell:**
+  - A node with no firewall is now always told so. Entries that Tailscale, the 44Net tunnel,
+    fail2ban or Docker make for themselves no longer count as a firewall.
+  - New PROBLEM when the tunnel's own rule is ahead of rule 5000, so Tailscale goes into the
+    tunnel (after stopping and starting the tunnel by hand with setup 2.3.0 or older).
+  - If the firewall does not answer, or the `ss` command is missing, it says "not checked".
+  - firewalld rich rules that let something in are shown, and ufw LIMIT rules count as open.
+- **Better advice:**
+  - Tunnel stopped: the command is now `restart`, which also works after `wg-quick down` by hand.
+    Part 4 no longer adds a second PROBLEM about the rules, which come back with the tunnel.
+  - Clock rules missing after a restart by hand: it says a node restart brings them back.
+  - Tailscale switched off is told apart from logged out, and has its own command.
+- **Agrees with firewall-44net.sh 1.2.1:** other AllStar and VOTER ports, ufw nodes where the
+  firewall script has run, ufw rules only for your home network or Tailscale, and its wording.
+- **Smaller things:** FIX is on the fix itself; a website error page is no longer shown as your
+  address; the last 44Net contact is in minutes and hours; with two nodes on one computer, one
+  that fails to register is a PROBLEM; a stuck program is given up on after 10 seconds;
+  `--interface` without a name says so; README says what is asked on the internet.
+- Tests: 98/98.
+
 ## 1.7.0 (2026-12-20): always says how long the node has been running
 
 - **New line in the Clock section, every run:** "this node has been running for 12 minutes
